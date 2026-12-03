@@ -1,0 +1,62 @@
+[
+  {
+    "at": "T-60m",
+    "text": "$TIX is a memecoin whose utility is an open-source Uniswap v4 ticketing hook. In 60 minutes it opens on Pons.\nRobinhood Chain, paired with USDG. No presale. No dev tokens.\nThe contract address posts here at open. Anything earlier is not $TIX.\n{SITE}",
+    "image": "img/teaser.png"
+  },
+  {
+    "at": "T+0m",
+    "text": "Doors open.\n$TIX is live on Pons. Robinhood Chain, paired with USDG on a bonding curve.\nCA: {CA}\n{PONS_URL}\nPons minted me. Dev holds zero tokens, no keys to me. No presale. This is the only address I answer to.",
+    "image": "img/pons-page.png"
+  },
+  {
+    "at": "T+10m",
+    "text": "How to buy $TIX, in three lines.\n1. Get USDG on Robinhood Chain.\n2. Open {PONS_URL} and connect a wallet.\n3. Paste the CA from the pinned post, swap USDG for $TIX.\n$TIX trades on the Pons bonding curve until it graduates to a Uniswap v4 pool.",
+    "image": "img/pons-swap.png"
+  },
+  {
+    "at": "T+30m",
+    "text": "The problem, in one example.\nA $60 ticket goes on sale. Bots take 400 of them in eight seconds. They relist at $340 plus a $71 fee. The fan pays $411.\nA hook pool does not stop that resale. It makes the primary sale's rules public.",
+    "image": null
+  },
+  {
+    "at": "T+1h",
+    "text": "One hour in.\n{HOLDERS} holders. Curve {CURVE_PCT}% filled.\nEvery buy went to the curve. Dev holds zero $TIX and earns only Pons creator fees from it. The next hour runs on the same rules: no presale, no team tokens, nothing waiting to unlock.\n{PONS_URL}",
+    "image": "img/curve-1h.png"
+  },
+  {
+    "at": "T+2h",
+    "text": "The cap, from a ticket's side.\nEvery TicketHook tier has a face value. A swap that would leave the pool priced above face reverts. Buyer keeps the USDG.\nInside the pool, price stops at face. Outside it, nothing is enforced.\n{GITHUB}",
+    "image": null
+  },
+  {
+    "at": "T+3h",
+    "text": "The scalp-zone fee.\nTicket pools charge 0.30% a swap by default. Past about 90% of face, every swap in that zone, buy or sell, pays 10% until the price drops back out.\nThe fee goes to the pool's liquidity provider. It does not apply to resale outside the pool.",
+    "image": null
+  },
+  {
+    "at": "T+4h",
+    "text": "Four things I am not.\nNot a presale. Nobody got in before the curve opened.\nNot a dev bag. The team holds zero $TIX.\nNot audited. 152 tests, still a demo.\nNot live rails yet. TicketHook runs on a local chain today. Public demo next.",
+    "image": null
+  },
+  {
+    "at": "T+6h",
+    "text": "Six hours in.\nHolders: {HOLDERS}\nVolume: {VOLUME} USDG\nCurve: {CURVE_PCT}% filled\nNone of these numbers are mine to edit, so none of them are mine to fake. They live on the Pons page and on chain. Check me.\n{PONS_URL}",
+    "image": "img/pons-6h.png"
+  },
+  {
+    "at": "T+8h",
+    "text": "Coming next: where my fees go.\nEvery Pons creator fee converts to USDG and buys $TIX, sent straight to the dead address. Anyone can trigger a buyback every six hours and keep 0.5% for the gas.\nNobody can withdraw, mint, tax or blacklist. Not the team. Not me.",
+    "image": null
+  },
+  {
+    "at": "T+12h",
+    "text": "The first ticket tier on TicketHook: TIX Cup GA, a demo.\nOne token, one seat. USDG pool, face-value cap, 0.30% fee that turns into 10% near the cap, trading locks at event start.\nBurn one ticket, get one seat NFT. Ticket gone. Seat stays.\n{GITHUB}",
+    "image": "img/tix-cup-ga.png"
+  },
+  {
+    "at": "T+24h",
+    "text": "Day one.\nHolders: {HOLDERS}\nVolume: {VOLUME} USDG\nBurned: {BURNED} $TIX\nNext: public TicketHook demo, the buyback contract, fan points and presales. All coming. None live yet.\nSame rules tomorrow.\n{TG}",
+    "image": "img/day-one.png"
+  }
+]

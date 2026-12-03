@@ -1,0 +1,17 @@
+{
+  "name": "tix-stats",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reads $TIX buyback-and-burn stats from the chain and writes site/tokenomics.json.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "update": "node update.mjs"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0"
+  }
+}

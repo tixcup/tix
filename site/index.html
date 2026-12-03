@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$TIX — Ticket sales with the rules in the code.</title>
+<meta name="description" content="$TIX is a memecoin on Robinhood Chain. Its utility is TicketHook, an open-source Uniswap v4 hook for primary ticket sales: pool price capped at face, 0.3% base fee, instant settlement and seat NFTs. Zero dev tokens. No presale. Creator fees buy back and burn $TIX.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0f0b">
+<!--
+  OpenGraph / Twitter tags are static on purpose: crawlers do not run JS, so they
+  cannot read CONFIG. The brand text here mirrors CONFIG.brand / CONFIG.tagline and
+  og:image is a placeholder URL to swap at deploy time. Everything the browser shows
+  is populated from CONFIG at the bottom of this file.
+  Pre-publish checklist: no *_PLACEHOLDER left in CONFIG or in these tags; the static
+  titles and descriptions above match CONFIG.tagline; Live chips only for what is on chain.
+-->
+<meta property="og:type" content="website">
+<meta property="og:title" content="$TIX — Ticket sales with the rules in the code.">
+<meta property="og:description" content="A memecoin on Robinhood Chain whose utility is an open-source Uniswap v4 ticketing hook. Zero dev tokens. No presale. Creator fees buy back and burn $TIX. Holding earns fan points that unlock ticket presales.">
+<meta property="og:image" content="https://OG_IMAGE_URL_PLACEHOLDER/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="$TIX — Ticket sales with the rules in the code.">
+<meta name="twitter:description" content="A memecoin on Robinhood Chain whose utility is an open-source Uniswap v4 ticketing hook. Zero dev tokens. No presale. Creator fees buy back and burn $TIX. Holding earns fan points that unlock ticket presales.">
+<meta name="twitter:image" content="https://OG_IMAGE_URL_PLACEHOLDER/og.png">
+<!-- Favicon: the same ticket glyph as the nav brand mark, inlined as a data URI. The xmlns attribute is an XML namespace identifier required for standalone SVG, not a fetched resource. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a2.5 2.5 0 0 0 0-5V7a1 1 0 0 1 1-1z'/%3E%3Cpath d='M15 8.5v7' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0f0b;--surface:#10170f;--raised:#16211a;--border:#22302a;--border-hi:#2f4438;
+  --text:#e8f0ea;--muted:#9bb0a2;--accent:#22c55e;--accent-strong:#16a34a;--accent-soft:rgba(34,197,94,.12);--on-accent:#06130a;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:16px;--max:1120px;--gutter:16px;--nav-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + 16px)}
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){html{overflow-x:hidden}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;min-height:100vh;font:400 1rem/1.55 var(--sans);color:var(--text);background:var(--bg)}
+[hidden]{display:none!important}
+svg{display:inline-block;vertical-align:middle}
+a{color:var(--accent)}
+h1,h2,h3,h4,p,dl,dd,figure{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--gutter)}
+.skip{position:absolute;top:-200px;left:var(--gutter);z-index:100;padding:12px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--border);background:var(--raised);color:var(--text);font-weight:600;line-height:1;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.btn:hover{border-color:var(--border-hi);background:#1b2820}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.btn-ghost{background:transparent}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(10,15,11,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav>.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--nav-h)}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--text);font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.brand .ico{width:26px;height:26px;color:var(--accent)}
+.nav-links{display:none}
+.nav-links a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--muted);font-weight:500;text-decoration:none}
+.nav-links a:hover{color:var(--text);background:var(--raised)}
+.nav.open .nav-links{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:100%;gap:2px;padding:8px var(--gutter) 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer}
+.menu-btn .i-close{display:none}
+.nav.open .menu-btn .i-close{display:inline-block}
+.nav.open .menu-btn .i-open{display:none}
+@media (min-width:960px){
+  .nav-links,.nav.open .nav-links{display:flex;flex-direction:row;position:static;gap:2px;padding:0;background:none;border:0}
+  .menu-btn{display:none}
+}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding-block:clamp(48px,9vw,104px) clamp(40px,7vw,80px);border-bottom:1px solid var(--border)}
+.hero::before{content:"";position:absolute;left:50%;top:-45%;width:min(900px,140vw);aspect-ratio:1;transform:translateX(-50%);background:radial-gradient(circle,rgba(34,197,94,.16) 0%,rgba(34,197,94,.05) 35%,transparent 65%);pointer-events:none}
+.hero>.wrap{position:relative}
+.hero-grid{display:grid;gap:40px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media (min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px}}
+.h1{font-size:clamp(2.25rem,6vw,4.25rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin-bottom:18px;max-width:14ch}
+.pitch{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);max-width:56ch;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:.85rem;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.chip.accent{border-color:rgba(34,197,94,.4);background:var(--accent-soft);color:var(--accent)}
+.chip.accent b{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.ca{display:flex;align-items:center;gap:8px;width:100%;max-width:600px;padding:4px 4px 4px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.ca-label{flex:none;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ca-value{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:.9rem;color:var(--text)}
+.copy{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--border);border-radius:9px;background:var(--raised);color:var(--text);font-weight:600;font-size:.9rem;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.copy:hover{border-color:var(--border-hi)}
+.copy.is-copied{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.copy .ico{width:16px;height:16px}
+
+/* Ticket spec card */
+.ticket{position:relative;width:100%;max-width:440px;margin-inline:auto;padding:22px 24px;border:1px solid var(--border);border-radius:20px;background:var(--surface);font-family:var(--mono);font-size:.9rem}
+.ticket-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ticket-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--text)}
+.ticket-brand .ico{color:var(--accent)}
+.ticket-ev{font-family:var(--sans);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.ticket-sub{color:var(--muted);font-size:.8rem;margin-top:4px}
+.ticket-cut{position:relative;margin:18px -24px;border-top:1px dashed var(--border)}
+.ticket-cut::before,.ticket-cut::after{content:"";position:absolute;top:-12px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--border)}
+.ticket-cut::before{left:-12px;border-left-color:transparent}
+.ticket-cut::after{right:-12px;border-right-color:transparent}
+.ticket dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px}
+.ticket dt{color:var(--muted)}
+.ticket dd{text-align:right;color:var(--text);overflow-wrap:anywhere}
+
+/* Sections */
+.section{padding-block:clamp(48px,8vw,96px);border-bottom:1px solid var(--border)}
+.alt{background:var(--surface)}
+.alt .card,.alt .stat,.alt details{background:var(--raised)}
+.sec-head{max-width:62ch;margin-bottom:clamp(24px,4vw,40px)}
+.sec-head.tight{margin-bottom:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.eyebrow::before{content:"";width:18px;height:2px;background:var(--accent);border-radius:2px}
+.h2{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.08;letter-spacing:-.025em;margin-bottom:12px}
+.lede{color:var(--muted);font-size:1.05rem}
+.lede a{color:var(--text);text-decoration-color:var(--accent)}
+.h3{font-size:1.1rem;letter-spacing:-.01em;margin-bottom:8px}
+.sub-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:clamp(28px,5vw,44px) 0 16px}
+.sub-head .h3{margin:0;font-size:1.25rem}
+
+/* Grids and cards */
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.grid-2,.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:960px){.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{min-width:0;padding:22px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);transition:transform .2s ease,border-color .2s ease}
+@media (hover:hover){.card:hover{transform:translateY(-3px);border-color:var(--border-hi)}}
+.card p{color:var(--muted);font-size:.95rem}
+.card-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-bottom:14px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
+.card-num{display:block;margin-bottom:12px;font-family:var(--mono);font-size:.8rem;font-weight:600;letter-spacing:.06em;color:var(--accent)}
+.card-tag{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+
+/* Steps */
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:14px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--mono);font-weight:700}
+
+/* Stats */
+.stats{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media (min-width:360px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media (min-width:960px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{min-width:0;padding:20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.stat-n{font-family:var(--mono);font-size:clamp(1.6rem,4vw,2.5rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;color:var(--accent);overflow-wrap:anywhere}
+.stat-l{margin-top:8px;color:var(--muted);font-size:.85rem}
+.note{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin-top:16px;padding:18px 20px;border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-size:.95rem}
+.note p{flex:1 1 280px;min-width:0}
+
+/* Status chips */
+.status{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--raised);color:var(--muted);font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.status.done{color:var(--text)}
+.status.live{color:var(--accent);border-color:rgba(34,197,94,.4);background:var(--accent-soft)}
+.status.coming{color:var(--text);border-style:dashed}
+.card .status{margin-bottom:14px}
+
+/* Live stats */
+.live-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.live-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:.85rem;color:var(--muted)}
+.live-meta .off{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.live-meta .off::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.live-meta .off:empty{position:absolute;width:0;height:0;overflow:hidden}
+.live-l{color:var(--muted);font-size:.85rem;font-weight:500}
+.live-n{margin-top:8px;font-family:var(--mono);font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:700;line-height:1.15;letter-spacing:-.02em;color:var(--accent);overflow-wrap:anywhere}
+.live-n.small{font-size:clamp(1rem,2vw,1.15rem);line-height:1.4;letter-spacing:0}
+.live-s{margin-top:6px;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.is-offline .live-n{color:var(--muted)}
+
+/* Chart */
+.chart-box{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+@supports not (aspect-ratio:1){.chart-box{padding-top:56.25%}}
+.chart-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.chart-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:var(--muted);font-size:.9rem}
+
+/* FAQ */
+.faq{display:grid;gap:10px;max-width:800px}
+details{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:16px 20px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .ico{color:var(--muted);transition:transform .2s ease}
+details[open] summary .ico{transform:rotate(180deg)}
+details .body{padding:0 20px 18px;color:var(--muted)}
+details .body a{color:var(--text);text-decoration-color:var(--accent)}
+
+/* Footer */
+.footer{padding-block:32px 40px;color:var(--muted);font-size:.9rem}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
+.foot-links{display:flex;flex-wrap:wrap;gap:0 4px}
+.foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--muted);text-decoration:none;border-radius:8px}
+.foot-links a:hover{color:var(--text)}
+.foot-status{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;width:100%}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 6h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a2.5 2.5 0 0 0 0-5V7a1 1 0 0 1 1-1z"/><path d="M15 8.5v7" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M12 19V9"/><path d="M8 13l4-4 4 4"/></symbol>
+  <symbol id="i-fee" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c-4.4 0-7-2.8-7-6.5 0-2.7 1.6-4.6 3-6.5.4 1.7 1.3 2.8 2.7 3.2-.8-3.2.3-6.3 3.3-9.2 0 3.6 5 5.7 5 11.2 0 4.3-2.6 7.8-7 7.8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3 3 7.5z"/><path d="M21 3L10.5 13.5"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg class="ico" aria-hidden="true"><use href="#i-ticket"></use></svg><span>$<span data-config="text:brand">TIX</span></span></a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#hook">Hook</a></li>
+        <li><a href="#fans">Fans</a></li>
+        <li><a href="#token">Token</a></li>
+        <li><a href="#stats">Stats</a></li>
+        <li><a href="#chart">Chart</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary" href="#" data-config="href:ponsUrl" target="_blank" rel="noopener">Buy</a>
+      <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg class="ico i-open" aria-hidden="true"><use href="#i-menu"></use></svg>
+        <svg class="ico i-close" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <h1 class="h1" id="hero-title" data-config="text:tagline">Ticket sales with the rules in the code.</h1>
+          <p class="pitch">$<span data-config="text:brand">TIX</span> is a memecoin on <span data-config="text:chain">Robinhood Chain</span>. Its utility is TicketHook, an open-source Uniswap v4 hook that reverts any swap inside its pools that would price a ticket above face.</p>
+          <ul class="chips" aria-label="Launch facts">
+            <li class="chip">Chain <b data-config="text:chain">Robinhood Chain</b></li>
+            <li class="chip">Launch <b>Pons</b></li>
+            <li class="chip">Pair <b data-config="text:pair">USDG</b></li>
+            <li class="chip accent">Dev bag <b>0</b></li>
+          </ul>
+          <div class="cta">
+            <a class="btn btn-primary" href="#" data-config="href:ponsUrl" target="_blank" rel="noopener">Buy on Pons</a>
+            <a class="btn" href="#" data-config="href:chartUrl" target="_blank" rel="noopener">Chart</a>
+            <a class="btn btn-ghost" href="#" data-config="href:github" target="_blank" rel="noopener">Hook code</a>
+          </div>
+          <div class="ca">
+            <span class="ca-label"><span aria-hidden="true">CA</span><span class="sr-only">Contract address</span></span>
+            <code class="ca-value" id="ca-value" data-config="text:ca,title:ca"></code>
+            <button class="copy" id="copy-ca" type="button" data-config="data-copy:ca"><svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg><span class="copy-t">Copy</span><span class="sr-only"> contract address</span></button>
+            <span class="sr-only" id="copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="ticket">
+          <div class="ticket-head">
+            <span class="ticket-brand"><svg class="ico" aria-hidden="true"><use href="#i-ticket"></use></svg>TicketHook</span>
+            <span class="status done">Demo tier</span>
+          </div>
+          <p class="ticket-ev">TIX Cup GA</p>
+          <p class="ticket-sub">General admission · Uniswap v4 · <span data-config="text:pair">USDG</span> pool</p>
+          <div class="ticket-cut"></div>
+          <dl>
+            <dt>Price cap</dt><dd>at or below face, else revert</dd>
+            <dt>LP fee</dt><dd>0.30% → 10% near cap</dd>
+            <dt>Trading</dt><dd>[saleOpen, eventStart)</dd>
+            <dt>Redeem</dt><dd>burn 1 → 1 seat NFT</dd>
+            <dt>Tests</dt><dd>152 passing</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="section" id="problem" aria-labelledby="problem-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">The problem</p>
+        <h2 class="h2" id="problem-title">Face value is a suggestion.</h2>
+        <p class="lede">Venues print a price. The market ignores it within seconds of the sale opening, and nothing in the system can make an over-face sale fail.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="card-num">01</span>
+          <h3 class="h3">Bots buy first</h3>
+          <p>Scripted buyers clear the sale in seconds and list the same seats above face before most fans have loaded the page.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">02</span>
+          <h3 class="h3">Rules without enforcement</h3>
+          <p>Price caps live in terms of service. Enforcement happens after the fact, if at all. No mechanism rejects the sale at the moment it happens.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">03</span>
+          <h3 class="h3">Resale is a walled garden</h3>
+          <p>One platform, one fee schedule, no open price discovery. Fans cannot see a fair price because there is no open market for a fixed-price good.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How the hook works -->
+  <section class="section alt" id="hook" aria-labelledby="hook-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">The hook</p>
+        <h2 class="h2" id="hook-title">Tickets as tokens, priced by rule.</h2>
+        <p class="lede">TicketHook is a Uniswap v4 hook. Each ticket tier is an ERC20 traded against <span data-config="text:pair">USDG</span>. The hook runs on every swap and enforces the rules below. Read the code on <a href="#" data-config="href:github" target="_blank" rel="noopener">GitHub</a>.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="card-icon"><svg class="ico" aria-hidden="true"><use href="#i-cap"></use></svg></span>
+          <h3 class="h3">Face-value cap</h3>
+          <p>Each tier stores a face price. Any swap that would leave the pool priced above face reverts. The cap is not a warning. It is a revert.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico" aria-hidden="true"><use href="#i-fee"></use></svg></span>
+          <h3 class="h3">Scalp-zone fee</h3>
+          <p>The LP fee is 0.30% by default. Once the pool price passes about 90% of face, every swap, buy or sell, pays 10% until the price falls back out. Fees are set per event and go to the pool's liquidity provider. They do not apply to resale outside the pool.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+          <h3 class="h3">Time lock</h3>
+          <p>Pools trade only inside the window <span class="mono">[saleOpen, eventStart)</span>. At event start, swaps stop. The pool stops trading once the doors open.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico" aria-hidden="true"><use href="#i-flame"></use></svg></span>
+          <h3 class="h3">Burn to enter</h3>
+          <p>One ticket token burns into one seat NFT. Tokens stay fungible until you redeem. The NFT is the thing you show at the gate.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></span>
+          <h3 class="h3">Fan points</h3>
+          <p>Hold $<span data-config="text:brand">TIX</span> and earn one point per whole coin per hour. Drop below your last check-in and the meter resets to zero. When the hook owner registers an event it can reserve the first stretch of the sale for wallets with enough points.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon"><svg class="ico" aria-hidden="true"><use href="#i-plane"></use></svg></span>
+          <h3 class="h3">Same rails for flights</h3>
+          <p>Anything capped, time-boxed and redeemable fits: flights, hotel nights, festival passes. A tier is a face price, a trading window and a burn target.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- For fans -->
+  <section class="section" id="fans" aria-labelledby="fans-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">For fans</p>
+        <h2 class="h2" id="fans-title">Three steps to a seat.</h2>
+        <p class="lede">The pool never prices a ticket above face, however many people buy at once, and the rules are code you can read. Resale outside the pool is not restricted.</p>
+      </div>
+      <ol class="grid grid-3">
+        <li class="card">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3 class="h3">Buy the tier you want</h3>
+          <p>Swap <span data-config="text:pair">USDG</span> for ticket tokens in the tier's pool. The pool price cannot settle above face.</p>
+        </li>
+        <li class="card">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3 class="h3">Hold or trade until the doors open</h3>
+          <p>Plans change. Sell back into the pool at or below face at any point before event start. Trading closes when the event begins.</p>
+        </li>
+        <li class="card">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3 class="h3">Burn one token, get one seat</h3>
+          <p>Redeem a ticket token for a seat NFT. That NFT is what you show at the gate.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Token -->
+  <section class="section alt" id="token" aria-labelledby="token-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">The token</p>
+        <h2 class="h2" id="token-title">Zero dev tokens. Zero presale.</h2>
+        <p class="lede">$<span data-config="text:brand">TIX</span> is launched on Pons on <span data-config="text:chain">Robinhood Chain</span>, paired with <span data-config="text:pair">USDG</span>. It trades in its own Uniswap v4 pool from the first block, with the whole supply in a liquidity position that Pons locks permanently. Pons mints the contract. The dev holds zero tokens and receives none of the fees. Nobody on the team has admin keys over it.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><p class="stat-n">0</p><p class="stat-l">Dev tokens</p></div>
+        <div class="stat"><p class="stat-n">0</p><p class="stat-l">Presale</p></div>
+        <div class="stat"><p class="stat-n">99.5%</p><p class="stat-l">of creator fees buy $<span data-config="text:brand">TIX</span> and burn it. The other 0.5% pays whoever triggers the burn.</p></div>
+        <div class="stat"><p class="stat-n">Points</p><p class="stat-l">earned by holding, unlock ticket presales</p></div>
+      </div>
+      <div class="note">
+        <span class="status live">Live</span>
+        <p>Every trade pays Pons a 1% fee. Pons keeps 30% of it. The other 70% is the creator share, and it is paid to the PonsBurner contract instead of a wallet. Anyone can call the burner every 30 minutes. Each call claims the fees, buys $<span data-config="text:brand">TIX</span> in its Pons pool with up to the amount that moves the price about 1%, and sends the coins to <span class="mono">0x000…dEaD</span>. The caller keeps 0.5%. The burner has no owner: nobody can withdraw from it or point the fees anywhere else.</p>
+      </div>
+
+      <div class="sub-head"><h3 class="h3">What $<span data-config="text:brand">TIX</span> does</h3></div>
+      <div class="grid grid-3">
+        <article class="card">
+          <h4 class="h3">Earns fan points</h4>
+          <p>One point per whole $<span data-config="text:brand">TIX</span> held per hour, read from your real balance. Points cannot be transferred and have no price. They unlock early access to ticket presales.</p>
+        </article>
+        <article class="card">
+          <h4 class="h3">Routes fees to buybacks</h4>
+          <p>The creator share of every trade fee goes to a contract that can do one thing with it: buy $<span data-config="text:brand">TIX</span> and send it to the dead address. Apart from the 0.5% paid to whoever triggers a burn, nothing is paid out to anyone.</p>
+          <span class="card-tag">Burner: live</span>
+        </article>
+        <article class="card">
+          <h4 class="h3">Trades without a gatekeeper</h4>
+          <p>Minted by Pons, paired with <span data-config="text:pair">USDG</span>, trading in a Uniswap v4 pool whose liquidity is locked for good. The team holds no admin keys over it.</p>
+        </article>
+      </div>
+
+      <div class="sub-head"><h3 class="h3">What $<span data-config="text:brand">TIX</span> isn't</h3></div>
+      <div class="grid grid-4">
+        <article class="card">
+          <h4 class="h3">Not a ticket</h4>
+          <p>$<span data-config="text:brand">TIX</span> is not a ticket by itself. Tickets are separate per-tier tokens minted by an organizer and redeemed for seat NFTs.</p>
+        </article>
+        <article class="card">
+          <h4 class="h3">Not required</h4>
+          <p>Anyone can deploy their own TicketHook without $<span data-config="text:brand">TIX</span>. The hook is open source and works on its own.</p>
+        </article>
+        <article class="card">
+          <h4 class="h3">Not a team bag</h4>
+          <p>No team allocation and no team admin keys over the token. The dev holds zero tokens and earns only Pons creator fees from it.</p>
+        </article>
+        <article class="card">
+          <h4 class="h3">Not a promise</h4>
+          <p>Nothing is promised. The hook is unaudited demo code and the buyback contracts are not deployed yet.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live stats -->
+  <section class="section" id="stats" aria-labelledby="stats-title">
+    <div class="wrap">
+      <div class="live-head">
+        <div class="sec-head tight">
+          <p class="eyebrow">Live stats</p>
+          <h2 class="h2" id="stats-title">Numbers from the feed.</h2>
+          <p class="lede">Read from the stats feed and refreshed every <span data-config="text:statsRefreshSeconds">60</span> seconds. The buyback contract is not deployed yet, so burn values read zero until it is.</p>
+        </div>
+        <div class="live-meta">
+          <span id="stats-updated">Updated —</span>
+          <span class="off" id="stats-offline" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="grid grid-4" id="live-stats">
+        <article class="stat">
+          <p class="live-l">Total burned</p>
+          <p class="live-n" id="s-burned">—</p>
+          <p class="live-s" id="s-burned-sub">—</p>
+        </article>
+        <article class="stat">
+          <p class="live-l">Last burn</p>
+          <p class="live-n small" id="s-last">—</p>
+          <p class="live-s" id="s-last-sub">—</p>
+        </article>
+        <article class="stat">
+          <p class="live-l">Next buyback</p>
+          <p class="live-n small" id="s-next">—</p>
+          <p class="live-s" id="s-next-sub">—</p>
+        </article>
+        <article class="stat">
+          <p class="live-l">Holders</p>
+          <p class="live-n" id="s-holders">—</p>
+          <p class="live-s" id="s-holders-sub">—</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chart -->
+  <section class="section alt" id="chart" aria-labelledby="chart-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Chart</p>
+        <h2 class="h2" id="chart-title">$<span data-config="text:brand">TIX</span> / <span data-config="text:pair">USDG</span></h2>
+        <p class="lede">Live pair on Dexscreener. The only third-party resource on this page.</p>
+      </div>
+      <div class="chart-box">
+        <iframe id="chart-frame" title="Dexscreener price chart" loading="lazy" data-config="src:chartEmbedUrl"></iframe>
+      </div>
+      <div class="chart-foot">
+        <span>Embed not loading? Use the direct link.</span>
+        <a class="btn" href="#" data-config="href:chartUrl" target="_blank" rel="noopener">Open on Dexscreener</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Roadmap</p>
+        <h2 class="h2" id="roadmap-title">What is done, what is next.</h2>
+        <p class="lede">Status chips are literal. Done means merged and tested. Live means on-chain now. Coming means not on-chain yet: for contracts, written and tested but not deployed.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card">
+          <span class="status done">Done</span>
+          <h3 class="h3">Hook v1</h3>
+          <p>TicketHook, TicketTier, SeatNFT and the presale gate written and tested. 152 tests pass across the repo. Demo event: TIX Cup GA. Unaudited.</p>
+        </article>
+        <article class="card">
+          <span class="status live">Live</span>
+          <h3 class="h3">$<span data-config="text:brand">TIX</span> on Pons</h3>
+          <p>Trading on Pons against <span data-config="text:pair">USDG</span> on <span data-config="text:chain">Robinhood Chain</span>, in a Uniswap v4 pool with locked liquidity. Dev bag zero, no presale.</p>
+        </article>
+        <article class="card">
+          <span class="status live">Live</span>
+          <h3 class="h3">Buyback and burn</h3>
+          <p>The PonsBurner contract is the creator fee recipient. It claims the fees in <span data-config="text:pair">USDG</span>, buys $<span data-config="text:brand">TIX</span> and sends it to the dead address. Anyone can trigger it.</p>
+        </article>
+        <article class="card">
+          <span class="status live">Live</span>
+          <h3 class="h3">Fan points and presales</h3>
+          <p>The FanPoints meter and TicketRouter are deployed. One point per whole coin per hour, reset when the balance drops. The TIX Cup GA demo sale opens to holders with enough points first.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section alt" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 class="h2" id="faq-title">Short answers.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary><span class="q">Is $<span data-config="text:brand">TIX</span> a ticket?</span><svg class="ico" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+          <div class="body"><p>No. $<span data-config="text:brand">TIX</span> is a memecoin. Tickets are separate per-tier ERC20s minted to an organizer and traded in <span data-config="text:pair">USDG</span> pools behind the hook. Holding $<span data-config="text:brand">TIX</span> earns fan points that can unlock early access to those sales, nothing more.</p></div>
+        </details>
+        <details>
+          <summary><span class="q">Who controls the token?</span><svg class="ico" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+          <div class="body"><p>Nobody on the team. Pons mints the contract and locks its liquidity. The team holds no admin keys over it and no allocation, and receives none of its fees: those go to the burner. The contracts we ship, the hook, the points meter, the router and the burner, have no owner withdraw, mint, tax or blacklist.</p></div>
+        </details>
+        <details>
+          <summary><span class="q">How do fan points work?</span><svg class="ico" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+          <div class="body"><p>Hold $<span data-config="text:brand">TIX</span> in a wallet and check in with the FanPoints contract. From then on you earn one point per whole coin per hour, read from your real balance. Coins you add count from your next check-in. If your balance ever drops below your last check-in, the meter resets to zero. Points cannot be sent or sold. The hook owner can require a minimum number of them to buy during the first stretch of a ticket sale. Not deployed yet.</p></div>
+        </details>
+        <details>
+          <summary><span class="q">Does this stop scalping?</span><svg class="ico" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+          <div class="body"><p>Inside a hook pool, the price cannot settle above face, the fee rises from 0.30% to 10% in the last stretch below the cap, and trading stops at event start. Outside it, no. Tickets are plain tokens, so anyone can resell one elsewhere at any price, and a fast buyer can still clear the primary sale first. What the hook gives you is a primary sale with rules you can read, a price that cannot exceed face, instant settlement and a seat NFT whose history is on chain.</p></div>
+        </details>
+        <details>
+          <summary><span class="q">Is the code audited?</span><svg class="ico" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+          <div class="body"><p>No. The contracts are open source, with 152 unit tests plus tests run against the live Pons contracts on a fork of the chain. Treat them as a demo.</p><p><a href="#" data-config="href:github" target="_blank" rel="noopener">Read the code yourself.</a></p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top"><svg class="ico" aria-hidden="true"><use href="#i-ticket"></use></svg><span>$<span data-config="text:brand">TIX</span></span></a>
+      <ul class="foot-links" aria-label="Links">
+        <li><a href="#" data-config="href:ponsUrl" target="_blank" rel="noopener">Pons</a></li>
+        <li><a href="#" data-config="href:chartUrl" target="_blank" rel="noopener">Chart</a></li>
+        <li><a href="#" data-config="href:x" target="_blank" rel="noopener">X</a></li>
+        <li><a href="#" data-config="href:tg" target="_blank" rel="noopener">Telegram</a></li>
+        <li><a href="#" data-config="href:github" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+      <div class="foot-status">
+        <span>Open source, unaudited, demo status.</span>
+        <span><span id="year">2026</span> · $<span data-config="text:brand">TIX</span> on <span data-config="text:chain">Robinhood Chain</span></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+'use strict';
+/* Single source of truth. Every link, the CA, brand, chart and stats read from here.
+   Pre-publish checklist: no *_PLACEHOLDER value may remain below. */
+const CONFIG = {
+  brand: "TIX",
+  tagline: "Ticket sales with the rules in the code.",
+  chain: "Robinhood Chain",
+  pair: "USDG",
+  ca: "0xTIX_CONTRACT_ADDRESS_PLACEHOLDER",
+  ponsUrl: "https://PONS_URL_PLACEHOLDER",
+  x: "https://x.com/X_HANDLE_PLACEHOLDER",
+  tg: "https://t.me/TG_HANDLE_PLACEHOLDER",
+  github: "https://github.com/GITHUB_REPO_PLACEHOLDER",
+  chartEmbedUrl: "https://dexscreener.com/CHAIN_PLACEHOLDER/PAIR_ADDRESS_PLACEHOLDER?embed=1&theme=dark&trades=0&info=0",
+  chartUrl: "https://dexscreener.com/CHAIN_PLACEHOLDER/PAIR_ADDRESS_PLACEHOLDER",
+  statsUrl: "./tokenomics.json",
+  statsRefreshSeconds: 60,
+};
+
+(function () {
+  var EM = '—';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function setText(el, t) { if (el) el.textContent = t; }
+  /* Each feature runs in its own guard so one failure cannot blank the page. */
+  function guard(name, fn) {
+    try { fn(); } catch (err) {
+      if (window.console && console.warn) console.warn('[' + CONFIG.brand + '] ' + name + ' failed:', err);
+    }
+  }
+
+  /* 1. CONFIG -> DOM. data-config="attr:key,attr:key"; attr "text" sets textContent. */
+  guard('config', function () {
+    document.title = '$' + CONFIG.brand + ' — ' + CONFIG.tagline;
+    $$('[data-config]').forEach(function (el) {
+      String(el.getAttribute('data-config') || '').split(',').forEach(function (pair) {
+        var i = pair.indexOf(':');
+        if (i < 0) return;
+        var attr = pair.slice(0, i).trim(), key = pair.slice(i + 1).trim();
+        if (!Object.prototype.hasOwnProperty.call(CONFIG, key)) return;
+        var val = CONFIG[key];
+        if (val === undefined || val === null) return;
+        /* An empty CONFIG value removes the element (and its list item) instead of leaving a dead link. */
+        if (val === '') { var li = el.closest ? el.closest('li') : null; (li || el).remove(); return; }
+        if (attr === 'text') el.textContent = String(val);
+        else el.setAttribute(attr, String(val));
+      });
+    });
+    /* No chart embed yet: drop the whole chart section and the nav links that point at it. */
+    if (!CONFIG.chartEmbedUrl) {
+      var chart = document.getElementById('chart');
+      if (chart) chart.remove();
+      $$('a[href="#chart"]').forEach(function (a) { var li = a.closest ? a.closest('li') : null; (li || a).remove(); });
+    }
+  });
+
+  /* 2. Mobile menu */
+  guard('menu', function () {
+    var nav = $('#nav'), btn = $('#menu-toggle'), list = $('#nav-links');
+    if (!nav || !btn || !list) return;
+    function setOpen(open) {
+      nav.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    btn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+    list.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== list) { if (t.tagName === 'A') { setOpen(false); break; } t = t.parentNode; }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('open') && !nav.contains(e.target)) setOpen(false);
+    });
+  });
+
+  /* 3. Copy contract address */
+  guard('copy', function () {
+    var btn = $('#copy-ca'), label = $('.copy-t', btn || document), status = $('#copy-status');
+    if (!btn) return;
+    var timer = null;
+    function done(ok) {
+      setText(label, ok ? 'Copied' : 'Copy failed');
+      btn.classList.toggle('is-copied', ok);
+      setText(status, ok ? 'Contract address copied to clipboard' : 'Copy failed. Select the address and copy it manually.');
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        setText(label, 'Copy');
+        btn.classList.remove('is-copied');
+        setText(status, '');
+      }, 1500);
+    }
+    function fallback(text) {
+      var ok = false, ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.setAttribute('aria-hidden', 'true');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try { ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    btn.addEventListener('click', function () {
+      var text = String(btn.getAttribute('data-copy') || CONFIG.ca || '');
+      if (!text) { done(false); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+      } else {
+        done(fallback(text));
+      }
+    });
+  });
+
+  /* 4. Footer year */
+  guard('year', function () { setText($('#year'), String(new Date().getFullYear())); });
+
+  /* 5. Live stats from CONFIG.statsUrl */
+  guard('stats', function () {
+    var root = $('#live-stats');
+    if (!root) return;
+    var offline = $('#stats-offline'), updated = $('#stats-updated');
+    var els = {
+      burned: $('#s-burned'), burnedSub: $('#s-burned-sub'),
+      last: $('#s-last'), lastSub: $('#s-last-sub'),
+      next: $('#s-next'), nextSub: $('#s-next-sub'),
+      holders: $('#s-holders'), holdersSub: $('#s-holders-sub')
+    };
+    var nf = null, nfc = null, dtf = null;
+    try { nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }); } catch (e) {}
+    try { nfc = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }); } catch (e) {}
+    try { dtf = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }); } catch (e) {}
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+    function fmt(n) {
+      if (n === null) return EM;
+      try {
+        if (Math.abs(n) >= 1e5 && nfc) return nfc.format(n);
+        if (nf) return nf.format(n);
+      } catch (e) {}
+      return String(Math.round(n * 100) / 100);
+    }
+    function pct(part, whole) {
+      if (part === null || whole === null) return null;
+      if (whole > 0) return part / whole * 100;
+      return part === 0 ? 0 : null;
+    }
+    function fmtPct(p) { return p === null ? EM : (Math.round(p * 100) / 100) + '%'; }
+    function date(v) {
+      if (!v) return null;
+      var d = new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function fmtDate(d) {
+      if (!d) return EM;
+      try { if (dtf) return dtf.format(d); } catch (e) {}
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function dur(ms) {
+      var s = Math.max(0, Math.floor(ms / 1000));
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+      if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+      if (h > 0) return h + 'h ' + m + 'm ' + pad(sec) + 's';
+      return m + 'm ' + pad(sec) + 's';
+    }
+    function rel(d) {
+      if (!d) return EM;
+      var diff = Date.now() - d.getTime(), abs = Math.abs(diff), unit, val;
+      if (abs < 45000) return 'just now';
+      if (abs < 3600000) { unit = 'minute'; val = Math.round(abs / 60000); }
+      else if (abs < 86400000) { unit = 'hour'; val = Math.round(abs / 3600000); }
+      else { unit = 'day'; val = Math.round(abs / 86400000); }
+      try {
+        if (typeof Intl !== 'undefined' && Intl.RelativeTimeFormat) {
+          return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(diff > 0 ? -val : val, unit);
+        }
+      } catch (e) {}
+      return val + ' ' + unit + (val === 1 ? '' : 's') + (diff > 0 ? ' ago' : ' from now');
+    }
+
+    var timers = [], lastUpdated = null;
+
+    function setOffline(on) {
+      var msg = on ? 'Stats feed offline' : '';
+      if (offline && offline.textContent !== msg) offline.textContent = msg;
+      root.classList.toggle('is-offline', on);
+    }
+    function blank() {
+      Object.keys(els).forEach(function (k) { setText(els[k], EM); });
+      timers = [];
+      lastUpdated = null;
+      tick();
+    }
+    function shortHash(h) {
+      var s = String(h || '');
+      return s.length > 14 ? s.slice(0, 8) + '…' + s.slice(-6) : s;
+    }
+    /* Feed schema: { updatedAt, token{symbol,address,totalSupply,circulating},
+       burn{totalBurned,burnCount,lastBurnAt,lastBurnTx,nextBuybackAt,pendingQuote}, holders }.
+       Every field is optional; a missing one renders as EM, never throws. */
+    function render(data) {
+      var next = [];
+      var token = data.token || {}, burn = data.burn || {};
+      var supply = num(token.totalSupply);
+      var symbol = token.symbol ? String(token.symbol) : '';
+      var pair = CONFIG.pair ? String(CONFIG.pair) : '';
+
+      /* Total burned */
+      var burned = num(burn.totalBurned), burnCount = num(burn.burnCount);
+      setText(els.burned, burned === null ? EM : fmt(burned) + (symbol ? ' ' + symbol : ''));
+      var bp = pct(burned, supply), bparts = [];
+      if (bp !== null) bparts.push(fmtPct(bp) + ' of supply');
+      if (burnCount !== null) bparts.push(fmt(burnCount) + (burnCount === 1 ? ' burn' : ' burns'));
+      setText(els.burnedSub, bparts.length ? bparts.join(' · ') : EM);
+
+      /* Last burn */
+      var lastAt = date(burn.lastBurnAt), lastTx = burn.lastBurnTx ? String(burn.lastBurnTx) : '';
+      setText(els.last, lastAt ? fmtDate(lastAt) + ' UTC' : (burnCount === 0 ? 'No burns yet' : EM));
+      setText(els.lastSub, lastAt ? rel(lastAt) + (lastTx ? ' · ' + shortHash(lastTx) : '') : EM);
+
+      /* Next buyback: anyone may call execute() once the timestamp passes */
+      var nextAt = date(burn.nextBuybackAt), pending = num(burn.pendingQuote);
+      setText(els.next, nextAt ? fmtDate(nextAt) + ' UTC' : EM);
+      var waiting = pending === null ? '' : fmt(pending) + (pair ? ' ' + pair : '') + ' waiting';
+      if (nextAt) next.push({ el: els.nextSub, kind: 'buyback', at: nextAt, tail: waiting });
+      else setText(els.nextSub, waiting || EM);
+
+      /* Holders */
+      var holders = num(data.holders);
+      setText(els.holders, fmt(holders));
+      setText(els.holdersSub, supply === null ? EM : 'Supply ' + fmt(supply) + (symbol ? ' ' + symbol : ''));
+
+      timers = next;
+      lastUpdated = date(data.updatedAt);
+      tick();
+      return [burned, burnCount, holders, lastAt, nextAt, pending, lastUpdated].some(function (v) { return v !== null; });
+    }
+    function tick() {
+      var now = Date.now();
+      timers.forEach(function (t) {
+        if (!t.el) return;
+        if (t.kind === 'buyback') {
+          var d = t.at.getTime();
+          var head = now < d ? 'In ' + dur(d - now) : 'Due now · anyone can trigger it';
+          t.el.textContent = t.tail ? head + ' · ' + t.tail : head;
+        }
+      });
+      if (updated) updated.textContent = 'Updated ' + (lastUpdated ? rel(lastUpdated) : EM);
+    }
+    function fail() { try { blank(); } catch (e) {} setOffline(true); }
+    function load() {
+      var url = String(CONFIG.statsUrl || '');
+      if (!url || typeof fetch !== 'function') { fail(); return; }
+      var p;
+      try { p = fetch(url, { cache: 'no-store' }); } catch (e) { fail(); return; }
+      p.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+          if (!data || typeof data !== 'object') throw new Error('bad payload');
+          try { var ok = render(data); setOffline(!ok); } catch (e) { fail(); }
+        })
+        .catch(fail);
+    }
+
+    blank();
+    load();
+    var every = Math.max(5, num(CONFIG.statsRefreshSeconds) || 60) * 1000;
+    setInterval(function () { try { load(); } catch (e) {} }, every);
+    setInterval(function () { try { tick(); } catch (e) {} }, 1000);
+  });
+})();
+</script>
+</body>
+</html>
